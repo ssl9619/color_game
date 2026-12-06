@@ -2,8 +2,8 @@
 
 A dark, minimal color code-breaking game that runs in the browser. A secret code of colors is hidden; crack it using only the clues you get after each guess:
 
-- **Solid dot**: right color, right spot
-- **Ring**: right color, wrong spot
+- **White dot**: right color, right spot
+- **Grey dot**: right color, wrong spot
 - **Empty**: nothing more matches
 
 ## Features
