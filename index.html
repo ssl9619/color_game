@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0f">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Huebreaker: crack the hidden color code using nothing but clues.">
+  <title>Huebreaker</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <h1 class="brand">Huebreaker</h1>
+      <nav class="top-actions">
+        <button type="button" class="icon-btn" id="helpBtn" aria-label="How to play" title="How to play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="newBtn" aria-label="New game" title="New game">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-8.5-8.5c2.4 0 4.6 1 6.2 2.6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <section class="secret-wrap" aria-label="Hidden code">
+      <div class="row secret-row" id="secretRow">
+        <div class="slots" id="secretSlots"></div>
+        <div class="keys keys-spacer" id="secretKeys" aria-hidden="true"></div>
+      </div>
+      <div class="meta">
+        <span id="attemptLabel"></span>
+        <span class="legend" aria-hidden="true">
+          <span class="legend-item"><span class="key exact"></span>Right spot</span>
+          <span class="legend-item"><span class="key partial"></span>Right color</span>
+        </span>
+      </div>
+    </section>
+
+    <main class="board-wrap" id="boardWrap">
+      <ol class="board" id="board" aria-label="Guesses"></ol>
+    </main>
+
+    <footer class="dock">
+      <div class="palette" id="palette" role="group" aria-label="Colors"></div>
+      <div class="dock-row">
+        <div class="dock-actions" id="playActions">
+          <button type="button" class="btn ghost" id="clearBtn">Clear</button>
+          <button type="button" class="btn primary" id="checkBtn" disabled>Check</button>
+        </div>
+        <div class="dock-actions" id="endActions" hidden>
+          <button type="button" class="btn ghost" id="endSettingsBtn">Settings</button>
+          <button type="button" class="btn primary" id="againBtn">Play again</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings -->
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="settingsTitle">Game settings</h2>
+        <button type="button" class="icon-btn sm" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label" id="lblColors">Colors</span>
+          <span class="swatch-preview" id="swatchPreview" aria-hidden="true"></span>
+        </div>
+        <div class="seg" data-key="colors" role="group" aria-labelledby="lblColors"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label" id="lblSlots">Slots</span>
+        </div>
+        <div class="seg" data-key="slots" role="group" aria-labelledby="lblSlots"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="attemptsRange">Attempts</label>
+          <span class="field-value" id="attemptsVal"></span>
+        </div>
+        <div class="range-row">
+          <button type="button" class="step" data-step="-1" aria-label="Fewer attempts">&minus;</button>
+          <input type="range" id="attemptsRange" min="1" max="20" step="1">
+          <button type="button" class="step" data-step="1" aria-label="More attempts">+</button>
+        </div>
+      </div>
+
+      <div class="toggle">
+        <div class="toggle-text">
+          <label for="repeatsToggle">Allow repeated colors</label>
+          <p class="field-note" id="repeatsNote"></p>
+        </div>
+        <input type="checkbox" class="switch" id="repeatsToggle">
+      </div>
+
+      <p class="summary" id="summary"></p>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="button" class="btn primary" id="applyBtn">Start new game</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="toggle">
+        <div class="toggle-text">
+          <label for="numbersToggle">Show numbers on colors</label>
+          <p class="field-note">Helps tell colors apart. Applies right away.</p>
+        </div>
+        <input type="checkbox" class="switch" id="numbersToggle">
+      </div>
+    </div>
+  </dialog>
+
+  <!-- How to play -->
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="helpTitle">How to play</h2>
+        <button type="button" class="icon-btn sm" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="lead">A secret code of colors is hidden at the top. Crack it before you run out of attempts.</p>
+
+      <h3>Clues after each guess</h3>
+      <ul class="clue-list">
+        <li><span class="key exact"></span><span><strong>Solid dot</strong>: a color is right and in the right spot.</span></li>
+        <li><span class="key partial"></span><span><strong>Ring</strong>: a color is in the code, but in a different spot.</span></li>
+        <li><span class="key"></span><span><strong>Empty</strong>: nothing more matches.</span></li>
+      </ul>
+      <p class="field-note">Clues are sorted, so they don't tell you which slot they refer to. That's the puzzle.</p>
+
+      <h3>Controls</h3>
+      <ul class="controls-list">
+        <li><b>Tap a color</b> to drop it into the highlighted slot.</li>
+        <li><b>Drag a color</b> onto any slot.</li>
+        <li><b>Drag a placed color</b> to another slot to swap, or off the row to remove it.</li>
+        <li><b>Tap a placed color</b> to select it, tap again to clear it.</li>
+        <li class="kbd-only"><b>Keyboard</b>: <kbd>1</kbd>–<kbd>6</kbd> colors, <kbd>←</kbd><kbd>→</kbd> move, <kbd>⌫</kbd> delete, <kbd>Enter</kbd> check.</li>
+      </ul>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn primary" data-close autofocus>Got it</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Confirm restart -->
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="sheet sheet-sm">
+      <h2 id="confirmTitle">Start a new game?</h2>
+      <p class="lead">Your current game will be lost.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" data-close>Keep playing</button>
+        <button type="button" class="btn primary" id="confirmNewBtn" autofocus>New game</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Result -->
+  <dialog id="resultDialog" aria-labelledby="resultTitle">
+    <div class="sheet result">
+      <h2 id="resultTitle"></h2>
+      <p class="lead" id="resultText"></p>
+      <div class="result-code" id="resultCode"></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" data-close>View board</button>
+        <button type="button" class="btn primary" id="resultAgainBtn" autofocus>Play again</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="sr-only" aria-live="polite" id="live"></div>
+  <script src="app.js"></script>
+</body>
+</html>
